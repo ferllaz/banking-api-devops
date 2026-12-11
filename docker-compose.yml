@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:16
+    container_name: banking-db
+
+    environment:
+      POSTGRES_DB: banking
+      POSTGRES_USER: banking
+      POSTGRES_PASSWORD: banking_dev_password
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U banking -d banking"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+    restart: unless-stopped
+
+  api:
+    build: .
+    container_name: banking-api
+
+    ports:
+      - "8001:8000"
+
+    environment:
+      DATABASE_URL: postgresql+psycopg://banking:banking_dev_password@db:5432/banking
+
+    depends_on:
+      db:
+        condition: service_healthy
+
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
