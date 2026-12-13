@@ -1,31 +1,31 @@
+
 import os
 
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
 
 
-SQLALCHEMY_DATABASE_URL = os.getenv(
+DATABASE_URL = os.getenv(
     "DATABASE_URL",
     "sqlite:///./bank.db"
 )
 
 connect_args = {}
 
-if SQLALCHEMY_DATABASE_URL.startswith("sqlite"):
+if DATABASE_URL.startswith("sqlite"):
     connect_args = {"check_same_thread": False}
 
 
 engine = create_engine(
-    SQLALCHEMY_DATABASE_URL,
-    connect_args=connect_args
+    DATABASE_URL,
+    connect_args=connect_args,
+    pool_pre_ping=True
 )
-
 
 SessionLocal = sessionmaker(
     autoflush=False,
     bind=engine
 )
-
 
 Base = declarative_base()
 
