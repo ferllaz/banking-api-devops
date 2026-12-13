@@ -10,7 +10,7 @@ COMPOSE=(
     --env-file "$PROJECT_DIR/.env"
     -f "$PROJECT_DIR/docker-compose.prod.yml"
 )
-
+яё
 NEW_SHA="${1:-}"
 
 # Проверяем SHA нового Docker-образа
@@ -33,6 +33,24 @@ set +a
 : "${POSTGRES_USER:=banking}"
 : "${POSTGRES_DB:=banking}"
 : "${HTTP_PORT:=8081}"
+# Авторизация в GitHub Container Registry
+: "${GHCR_USERNAME:=ferllaz}"
+: "${GHCR_TOKEN:?GHCR_TOKEN is required}"
+
+printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+    --username "$GHCR_USERNAME" \
+    --password-stdin
+
+unset GHCR_TOKEN
+# Авторизация в GitHub Container Registry
+: "${GHCR_USERNAME:=ferllaz}"
+: "${GHCR_TOKEN:?GHCR_TOKEN is required}"
+
+printf '%s' "$GHCR_TOKEN" | docker login ghcr.io \
+    --username "$GHCR_USERNAME" \
+    --password-stdin
+
+unset GHCR_TOKEN
 
 CURRENT_SHA_FILE="$PROJECT_DIR/.current_sha"
 BACKUP_DIR="$PROJECT_DIR/backups"
