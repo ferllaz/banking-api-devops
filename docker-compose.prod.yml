@@ -1,14 +1,12 @@
-name: banking-api-production
 
 services:
   db:
     image: postgres:16
-    container_name: banking-prod-db
 
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-banking}
       POSTGRES_USER: ${POSTGRES_USER:-banking}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
 
     volumes:
       - postgres_prod_data:/var/lib/postgresql/data
@@ -23,10 +21,9 @@ services:
 
   api:
     image: ${GHCR_IMAGE:-ghcr.io/ferllaz/banking-api-devops}:${IMAGE_TAG:-latest}
-    container_name: banking-prod-api
 
     environment:
-      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-banking}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-banking}
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-banking}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-banking}
 
     depends_on:
       db:
@@ -50,10 +47,9 @@ services:
 
   nginx:
     image: nginx:alpine
-    container_name: banking-prod-nginx
 
-    ports:
-      - "${HTTP_PORT:-8081}:80"
+    expose:
+      - "80"
 
     volumes:
       - ./nginx/default.conf:/etc/nginx/conf.d/default.conf:ro
