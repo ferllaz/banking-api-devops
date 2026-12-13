@@ -6,3 +6,6 @@ venv/
 .env
 *.db
 *.sqlite3
+backups/
+.current_sha
+.current_sha.tmp
